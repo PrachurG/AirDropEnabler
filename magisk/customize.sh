@@ -2,7 +2,7 @@
 SKIPUNZIP=0
 
 ui_print "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-ui_print "  Quick Share AirDrop Enabler v1.1.0"
+ui_print "  Quick Share AirDrop Enabler v1.2.0"
 ui_print "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 if ! pm path com.google.android.mosey >/dev/null 2>&1; then

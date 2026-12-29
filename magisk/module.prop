@@ -1,6 +1,6 @@
 id=airdrop_enabler
 name=Quick Share AirDrop Enabler
-version=v1.1.0
-versionCode=2
+version=v1.2.0
+versionCode=3
 author=PrachurG
-description=Event-driven enabler for native Quick Share <-> AirDrop (com.google.android.mosey). Uses Doze-whitelisted background service start (no 30s FGS crash on long transfers).
+description=Event-driven enabler & throughput optimizer for native Quick Share <-> AirDrop (com.google.android.mosey). Enables hardware A-MPDU, Doze-whitelisted background start, and BBR + 16MB TCP tuning.
