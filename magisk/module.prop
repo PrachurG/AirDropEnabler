@@ -1,6 +1,6 @@
 id=airdrop_enabler
-name=Quick Share AirDrop Enabler
-version=v1.2.0
-versionCode=3
+name=Quick Share AirDrop Enabler & Turbo (Magisk Module)
+version=v1.3.0
+versionCode=130
 author=PrachurG
-description=Event-driven enabler & throughput optimizer for native Quick Share <-> AirDrop (com.google.android.mosey). Enables hardware A-MPDU, Doze-whitelisted background start, and BBR + 16MB TCP tuning.
+description=Pure user-space Magisk module enabling reliable, high-speed Quick Share <-> AirDrop (VHT MCS 9, HW A-MPDU, Jumbo A-MSDU, top-app cgroups, FQ+BBR, instant discovery) on stock Nothing OS C5.0 / Android 17.
