@@ -1,6 +1,6 @@
 id=airdrop_enabler
 name=Quick Share AirDrop Enabler & Turbo (Magisk Module)
-version=v1.3.0
-versionCode=130
+version=v1.3.1
+versionCode=131
 author=PrachurG
-description=Pure user-space Magisk module enabling reliable, high-speed Quick Share <-> AirDrop (VHT MCS 9, HW A-MPDU, Jumbo A-MSDU, top-app cgroups, FQ+BBR, instant discovery) on stock Nothing OS C5.0 / Android 17.
+description=Pure user-space Magisk module enabling reliable, high-speed Quick Share <-> AirDrop (VHT MCS 9, HW A-MPDU, Jumbo A-MSDU, top-app cgroups, FQ+BBR, freezer protection, instant discovery) on stock Nothing OS C5.0 / Android 17.

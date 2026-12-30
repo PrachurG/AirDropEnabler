@@ -1,7 +1,7 @@
 # AirDropEnabler — Quick Share ↔ AirDrop Enabler & Turbo (Magisk Module)
 
-[![Module Type](https://img.shields.io/badge/Magisk-Module-00AF9C?style=flat-square&logo=magisk)](releases/AirDropEnabler-v1.3.0.zip)
-[![Latest Release](https://img.shields.io/badge/Release-v1.3.0-3fb950?style=flat-square)](releases/AirDropEnabler-v1.3.0.zip)
+[![Module Type](https://img.shields.io/badge/Magisk-Module-00AF9C?style=flat-square&logo=magisk)](releases/AirDropEnabler-v1.3.1.zip)
+[![Latest Release](https://img.shields.io/badge/Release-v1.3.1-3fb950?style=flat-square)](releases/AirDropEnabler-v1.3.1.zip)
 [![Android](https://img.shields.io/badge/Android-17%20%2F%20Nothing%20OS%20C5.0-blue?style=flat-square)](#requirements--supported-stock-firmware)
 [![Safety](https://img.shields.io/badge/Pure%20User--Space-Zero%20Kernel%20Mods-success?style=flat-square)](#how-it-works)
 
@@ -11,13 +11,13 @@ A lightweight, **pure user-space Magisk module** (also compatible with KernelSU 
 
 ## Download (Release Build)
 
-- **Direct Flashable Magisk Module Zip:** [`AirDropEnabler-v1.3.0.zip`](releases/AirDropEnabler-v1.3.0.zip) (`16 KB`, portable ARM64 — works on any compatible device, no device-specific tokens bundled)
-- **GitHub Releases / Tags:** [Releases](https://github.com/PrachurG/AirDropEnabler/releases) · [Tag `v1.3.0`](https://github.com/PrachurG/AirDropEnabler/releases/tag/v1.3.0)
+- **Direct Flashable Magisk Module Zip:** [`AirDropEnabler-v1.3.1.zip`](releases/AirDropEnabler-v1.3.1.zip) (`20 KB`, portable ARM64 — works on any compatible device, no device-specific tokens bundled)
+- **GitHub Releases / Tags:** [Releases](https://github.com/PrachurG/AirDropEnabler/releases) · [Tag `v1.3.1`](https://github.com/PrachurG/AirDropEnabler/releases/tag/v1.3.1)
 
 ### Installation (Magisk / KernelSU / APatch)
 
-1. Download [`AirDropEnabler-v1.3.0.zip`](releases/AirDropEnabler-v1.3.0.zip) to your phone.
-2. Open **Magisk** → **Modules** → **Install from storage** → select `AirDropEnabler-v1.3.0.zip`.
+1. Download [`AirDropEnabler-v1.3.1.zip`](releases/AirDropEnabler-v1.3.1.zip) to your phone.
+2. Open **Magisk** → **Modules** → **Install from storage** → select `AirDropEnabler-v1.3.1.zip`.
 3. Reboot your phone.
 4. No manual configuration required — everything applies automatically at boot and dynamically adapts to your device.
 
@@ -70,7 +70,7 @@ Zero kernel modifications, zero vendor partition edits, zero `/system` Magic Mou
 4. **Linux Network Stack & Zero-DAD Instant Discovery:**
    - `fq` packet pacing + `bbr` congestion control, 32 MB `tcp_rmem`/`tcp_wmem`, 2 MB default socket buffers, `tcp_adv_win_scale=2`, `tcp_fastopen=3`, `tcp_autocorking=0`, `tcp_slow_start_after_idle=0`, `netdev_budget=600`, and `mosey0` `txqueuelen=4096`.
    - Disables IPv6 Duplicate Address Detection (`dad_transmits=0`, `accept_dad=0`, `optimistic_dad=1`) on `mosey0`, eliminating the ~1.5s `EADDRNOTAVAIL` `/Discover` retry loop.
-   - Doze-whitelists `com.google.android.mosey` and pre-starts `ExternalSharingService` at boot via `am start-service` (`START_STICKY`), eliminating both cold-start discovery lag and Android's 30-second `ForegroundServiceDidNotStartInTimeException` crash on long transfers.
+   - Doze-whitelists `com.google.android.mosey`, marks it `exempted` from background restrictions, locks out Android's **Cached App Freezer** (`cmd activity unfreeze --sticky com.google.android.mosey` + direct cgroup v2 `cgroup.freeze=0`), and pre-starts `ExternalSharingService` at boot via `am start-service` (`START_STICKY`) — preventing both the 30-second FGS timeout crash and the multi-hour idle freeze where Apple devices stopped appearing until reboot.
 
 ### Quicker Discovery on Both Devices (Phone + Mac/iPhone)
 
@@ -94,6 +94,13 @@ Compiles [`jni/mosey_tune.c`](jni/mosey_tune.c) for ARM64 (`aarch64-linux-androi
 ---
 
 ## Changelog
+
+### v1.3.1
+- **Fixed Apple devices failing to appear after hours of uptime until reboot:**
+  - Root cause: Android's `OomAdjuster` eventually demotes an idle `ExternalSharingService` to `oom_score_adj=985` (`cch +85 SVC`), causing the **Cached App Freezer** (`cgroup.freeze=1`) to freeze `com.google.android.mosey` so async `NearbySharing` binder discovery calls silently piled up and never executed.
+  - Applied `cmd activity unfreeze --sticky com.google.android.mosey`, `set-bg-restriction-level exempted`, and `set-standby-bucket active` at boot and automatically on every `am_proc_bound` respawn of `com.google.android.mosey`.
+  - Added kernel cgroup v2 `cgroup.freeze=0` unfreeze inside `mosey_tune promote` and added live frozen/`oom_score_adj >= 800` detection + automatic wake/restart inside `trigger_mosey()`.
+  - Switched `logcat` watcher to C++-side regex filtering (`-e`) watching both `NearbySharing` UI/tile triggers (`StartTrackingScreen`, `ReceiveManagerStart`, `SendSurface`, `ReceiveSurface`) and `am_proc_bound` respawns, cutting idle watcher CPU from minutes to ~0s.
 
 ### v1.3.0
 - Added portable ARM64 native helper (`bin/mosey_tune`, compiled from `jni/mosey_tune.c`):

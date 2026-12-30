@@ -840,9 +840,32 @@ static void write_str_file(const char *path, const char *val) {
     close(fd);
 }
 
+static void unfreeze_pid_cgroup(pid_t pid) {
+    char cgfile[64];
+    snprintf(cgfile, sizeof(cgfile), "/proc/%d/cgroup", (int)pid);
+    FILE *fp = fopen(cgfile, "r");
+    if (!fp) return;
+    char line[512];
+    while (fgets(line, sizeof(line), fp)) {
+        if (strncmp(line, "0::", 3) == 0) {
+            char *p = line + 3;
+            size_t len = strlen(p);
+            while (len > 0 && (p[len - 1] == '\n' || p[len - 1] == '\r')) p[--len] = '\0';
+            if (len > 0 && p[0] == '/') {
+                char fpath[640];
+                snprintf(fpath, sizeof(fpath), "/sys/fs/cgroup%s/cgroup.freeze", p);
+                write_str_file(fpath, "0");
+            }
+            break;
+        }
+    }
+    fclose(fp);
+}
+
 static void promote_pid(pid_t pid) {
     char pstr[32];
     snprintf(pstr, sizeof(pstr), "%d", (int)pid);
+    unfreeze_pid_cgroup(pid);
     write_str_file("/dev/cpuset/top-app/cgroup.procs", pstr);
     write_str_file("/dev/cpuctl/top-app/cgroup.procs", pstr);
     write_str_file("/dev/blkio/cgroup.procs", pstr);
